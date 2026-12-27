@@ -101,8 +101,8 @@ function construirCiudad(modelos) {
 }
 
 // ===== PEATONES: misma estructura que el héroe, otros colores =====
+const tubo = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 10);
 const GEO = {
-  const tubo = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 10);
   torso: tubo(0.46, 0.32, 1), cadera: caja(0.6, 0.3, 0.4), cabeza: esfera(0.36),
   pelo: new THREE.SphereGeometry(0.39, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55),
   brazo: tubo(0.14, 0.1, 1.1), pierna: tubo(0.18, 0.12, 1.4), zapato: caja(0.3, 0.24, 0.55)
