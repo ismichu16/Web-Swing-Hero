@@ -101,12 +101,10 @@ escena.add(mira);
 const cajasEdificios = [];
 const mallasEnganche = [];
 
-// Suelo infinito base
 const suelo = new THREE.Mesh(caja(2400, 1, 2400), mat(0x2b2e3a));
 suelo.position.y = -0.5;
 escena.add(suelo);
 
-// Calles y aceras
 const matAcera = mat(0x9a9ca8), matRaya = luz(0xfacc15);
 for (let z = 60; z > -1400; z -= 60) {
   const aceraI = new THREE.Mesh(caja(14, 0.3, 60), matAcera);
@@ -118,7 +116,6 @@ for (let z = 60; z > -1400; z -= 60) {
   escena.add(aceraI, aceraD, raya);
 }
 
-// Edificios de respaldo inmediatos (para que haya ciudad desde el segundo 0)
 const matEdifRespaldo = [mat(0x35467a), mat(0x2f6d7e), mat(0x4a5568)];
 const grupoRespaldo = nodo(escena);
 
@@ -137,7 +134,7 @@ for (let z = 40; z > -1300; z -= 42) {
   });
 }
 
-// Cargar tus modelos edificio1.glb y edificio2.glb y reemplazar los de respaldo
+// Cargar tus modelos edificio1.glb y edificio2.glb
 if (THREE.GLTFLoader) {
   const loader = new THREE.GLTFLoader();
   Promise.all([
@@ -147,7 +144,6 @@ if (THREE.GLTFLoader) {
     const validos = modelos.filter(Boolean);
     if (!validos.length) return;
 
-    // Normalizar escala base de cada modelo
     const plantillas = validos.map(m => {
       const box = new THREE.Box3().setFromObject(m);
       const size = new THREE.Vector3();
@@ -160,7 +156,6 @@ if (THREE.GLTFLoader) {
       return { wrap, w: Math.max(size.x, 1), h: Math.max(size.y, 1), d: Math.max(size.z, 1) };
     });
 
-    // Limpiar bloques de respaldo y colocar rascacielos .glb gigantes
     escena.remove(grupoRespaldo);
     cajasEdificios.length = 0;
     mallasEnganche.length = 0;
@@ -181,7 +176,6 @@ if (THREE.GLTFLoader) {
           const cajaCol = new THREE.Box3().setFromObject(clon);
           cajasEdificios.push(cajaCol);
 
-          // Proxy invisible exacto para enganche rápido con Raycaster
           const sz = new THREE.Vector3(), ct = new THREE.Vector3();
           cajaCol.getSize(sz);
           cajaCol.getCenter(ct);
@@ -240,7 +234,6 @@ function buscarPuntoEnganche() {
   if (hits.length > 0 && hits[0].point.y > pos.y + 2) {
     return hits[0].point.clone();
   }
-  // Si no apunta directo, busca el edificio más cercano por delante y arriba
   let mejor = null, minD = ALCANCE;
   for (const b of cajasEdificios) {
     if (b.max.z > pos.z - 5 || b.min.z < pos.z - ALCANCE) continue;
@@ -259,30 +252,31 @@ function lanzarTelarana() {
   if ($("ayuda")) $("ayuda").classList.add("oculto");
   const pt = buscarPuntoEnganche();
   if (!pt) {
-Usa el código con precaución.
-// Si está en el suelo o azotea sin anclaje, da un gran salto de parkour
-if (vel.y >= -1 && vel.y <= 1) {
-vel.y = 26;
-vel.z = Math.min(vel.z, -24);
+    if (vel.y >= -1 && vel.y <= 1) {
+      vel.y = 26;
+      vel.z = Math.min(vel.z, -24);
+    }
+    return;
+  }
+  puntoAnclaje = pt;
+  largoCuerda = Math.max(12, pos.distanceTo(pt) * 0.92);
+  if (vel.length() < VEL_MIN) {
+    vel.z = -VEL_MIN;
+  }
 }
-return;
-}
-puntoAnclaje = pt;
-largoCuerda = Math.max(12, pos.distanceTo(pt) * 0.92);
-if (vel.length() < VEL_MIN) {
-vel.z = -VEL_MIN;
-}
-}
+
 function soltarTelarana() {
-if (!puntoAnclaje) return;
-puntoAnclaje = null;
-vel.y += 6;
-vel.multiplyScalar(IMPULSO);
+  if (!puntoAnclaje) return;
+  puntoAnclaje = null;
+  vel.y += 6;
+  vel.multiplyScalar(IMPULSO);
 }
+
 function reiniciar() {
-pos.set(0, 55, 0);
-vel.set(0, 0, -25);
-puntoAnclaje = null;
+  pos.set(0, 55, 0);
+  vel.set(0, 0, -25);
+  puntoAnclaje = null;
+Usa el código con precaución.
 if ($("fin")) $("fin").classList.add("oculto");
 if ($("ayuda")) $("ayuda").classList.remove("oculto");
 }
@@ -325,7 +319,6 @@ function bucle(ahora) {
 requestAnimationFrame(bucle);
 const dt = Math.min((ahora - ultimo) / 1000, 0.05);
 ultimo = ahora;
-// Animar peatones en las aceras
 peatones.forEach(pt => {
 pt.obj.raiz.position.z += pt.dir * pt.vel * dt;
 if (pt.obj.raiz.position.z > pos.z + 60) pt.obj.raiz.position.z = pos.z - 550;
@@ -359,15 +352,12 @@ heroe.brazoD.a.rotation.x = -0.5;
 heroe.piernaD.a.rotation.x = 0.3;
 heroe.piernaI.a.rotation.x = -0.2;
 }
-// Colisión con suelo y AZOTEAS de edificios
 let pisoActual = 1.5;
 for (const b of cajasEdificios) {
 if (pos.x > b.min.x - 0.6 && pos.x < b.max.x + 0.6 && pos.z > b.min.z - 0.6 && pos.z < b.max.z + 0.6) {
 if (pos.y >= b.max.y - 1.5) {
-// Aterrizar y correr encima de la azotea
 pisoActual = Math.max(pisoActual, b.max.y + 1.5);
 } else {
-// Deslizar por la pared lateral sin atravesar
 pos.x = pos.x < 0 ? b.max.x + 0.8 : b.min.x - 0.8;
 vel.x = 0;
 }
@@ -378,7 +368,6 @@ pos.y = pisoActual;
 vel.y = 0;
 vel.z = THREE.MathUtils.lerp(vel.z, -24, 3 * dt);
 vel.x = THREE.MathUtils.lerp(vel.x, 0, 5 * dt);
-// Animación de carrera por calle o azotea
 const run = Math.sin(ahora * 0.018) * 0.75;
 heroe.piernaD.a.rotation.x = run;
 heroe.piernaI.a.rotation.x = -run;
@@ -389,7 +378,6 @@ actualizarMarcador();
 }
 heroe.raiz.position.copy(pos);
 heroe.cuerpo.rotation.z = THREE.MathUtils.clamp(-vel.x * 0.025, -0.35, 0.35);
-// Dibujar telaraña o mira
 if (puntoAnclaje) {
 heroe.brazoD.punta.getWorldPosition(muneca);
 cuerda.visible = true;
@@ -406,7 +394,6 @@ mira.position.copy(cand);
 mira.lookAt(camara.position);
 }
 }
-// Cámara dinámica
 const fuerza = limitar((vel.length() - VEL_MIN) / (VEL_MAX - VEL_MIN));
 camara.fov += (FOV_BASE + FOV_EXTRA * fuerza - camara.fov) * suavizar(6, dt);
 camara.updateProjectionMatrix();
