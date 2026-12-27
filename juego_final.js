@@ -1,13 +1,10 @@
-javascript
 const $ = id => document.getElementById(id);
 const canvas = $("juego"), lienzoViento = $("viento");
 const ctx = lienzoViento.getContext("2d");
 
-// ===== CONFIGURACIÓN =====
 const GRAVEDAD = 52, VEL_MIN = 22, VEL_MAX = 48, EMPUJE = 10, IMPULSO = 1.12, ALCANCE = 65;
 const FOV_BASE = 68, FOV_EXTRA = 28;
 
-// ===== ESCENA =====
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 const escena = new THREE.Scene();
@@ -20,7 +17,6 @@ const sol = new THREE.DirectionalLight(0xffe2b0, 0.85);
 sol.position.set(40, 120, 50);
 escena.add(sol);
 
-// Utilidades
 const mat = color => new THREE.MeshLambertMaterial({ color });
 const luz = color => new THREE.MeshBasicMaterial({ color });
 const azar = (a, b) => a + Math.random() * (b - a);
@@ -43,7 +39,6 @@ function pieza(padre, geo, material, x = 0, y = 0, z = 0) {
   return m;
 }
 
-// ===== CREAR PERSONAJE (HÉROE Y PEATONES) =====
 function construirPersona(cTraje, cPantalon, cDetalle, conOjosHeroe = false) {
   const raiz = nodo(escena);
   const cuerpo = nodo(raiz);
@@ -88,7 +83,6 @@ function construirPersona(cTraje, cPantalon, cDetalle, conOjosHeroe = false) {
 
 const heroe = construirPersona(mat(0x161722), mat(0x161722), mat(0xe11d48), true);
 
-// Telaraña y mira de enganche
 const cuerda = new THREE.Mesh(tubo(0.07, 0.07, 1), luz(0xffffff));
 cuerda.visible = false;
 escena.add(cuerda);
@@ -97,7 +91,6 @@ const mira = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.15, 8, 24), luz(0x00f
 mira.visible = false;
 escena.add(mira);
 
-// ===== CIUDAD GIGANTE CON EDIFICIOS .GLB + AZOTEAS =====
 const cajasEdificios = [];
 const mallasEnganche = [];
 
@@ -134,7 +127,6 @@ for (let z = 40; z > -1300; z -= 42) {
   });
 }
 
-// Cargar tus modelos edificio1.glb y edificio2.glb
 if (THREE.GLTFLoader) {
   const loader = new THREE.GLTFLoader();
   Promise.all([
@@ -189,8 +181,6 @@ if (THREE.GLTFLoader) {
     }
   });
 }
-
-// ===== PEATONES CAMINANDO POR LAS ACERAS =====
 const coloresRopa = [0x2f6fe0, 0x2fa84f, 0xd93a3a, 0xf2f2f2, 0xffd21f, 0x9b5de5];
 const coloresPant = [0x26304a, 0x5a4a3a, 0x1d1d22, 0x3b5b7a];
 const peatones = [];
@@ -208,7 +198,6 @@ for (let i = 0; i < 32; i++) {
   peatones.push({ obj: p, dir, vel: azar(2.2, 4.2), fase: azar(0, 6) });
 }
 
-// ===== ESTADO Y CONTROLES =====
 let pos = new THREE.Vector3(0, 45, 0);
 let vel = new THREE.Vector3(0, 0, -24);
 let puntoAnclaje = null, largoCuerda = 0;
@@ -276,129 +265,142 @@ function reiniciar() {
   pos.set(0, 55, 0);
   vel.set(0, 0, -25);
   puntoAnclaje = null;
-Usa el código con precaución.
-if ($("fin")) $("fin").classList.add("oculto");
-if ($("ayuda")) $("ayuda").classList.remove("oculto");
+  if ($("fin")) $("fin").classList.add("oculto");
+  if ($("ayuda")) $("ayuda").classList.remove("oculto");
 }
-// Botones UI
+
 if ($("inicio")) $("inicio").addEventListener("click", () => {
-$("inicio").classList.add("oculto");
-if ($("pausa")) $("pausa").classList.remove("oculto");
-jugando = true;
-reiniciar();
+  $("inicio").classList.add("oculto");
+  if ($("pausa")) $("pausa").classList.remove("oculto");
+  jugando = true;
+  reiniciar();
 });
 if ($("pausa")) $("pausa").addEventListener("click", e => {
-e.stopPropagation();
-pausado = !pausado;
-if ($("enPausa")) $("enPausa").classList.toggle("oculto", !pausado);
-if ($("pausado")) $("pausado").classList.toggle("oculto", !pausado);
+  e.stopPropagation();
+  pausado = !pausado;
+  if ($("enPausa")) $("enPausa").classList.toggle("oculto", !pausado);
+  if ($("pausado")) $("pausado").classList.toggle("oculto", !pausado);
 });
 if ($("enPausa")) $("enPausa").addEventListener("click", () => {
-pausado = false;
-$("enPausa").classList.add("oculto");
+  pausado = false;
+  $("enPausa").classList.add("oculto");
 });
 if ($("reiniciar")) $("reiniciar").addEventListener("click", reiniciar);
+
 window.addEventListener("pointerdown", e => {
-if (e.target.closest("button") || e.target.closest(".pantalla")) return;
-lanzarTelarana();
+  if (e.target.closest("button") || e.target.closest(".pantalla")) return;
+  lanzarTelarana();
 });
 window.addEventListener("pointerup", soltarTelarana);
-// ===== BUCLE PRINCIPAL =====
+
 function redimensionar() {
-const w = window.innerWidth, h = window.innerHeight;
-renderer.setSize(w, h);
-camara.aspect = w / h;
-camara.updateProjectionMatrix();
-lienzoViento.width = w;
-lienzoViento.height = h;
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h);
+  camara.aspect = w / h;
+  camara.updateProjectionMatrix();
+  lienzoViento.width = w;
+  lienzoViento.height = h;
 }
 window.addEventListener("resize", redimensionar);
 redimensionar();
+
 let ultimo = performance.now();
 function bucle(ahora) {
-requestAnimationFrame(bucle);
-const dt = Math.min((ahora - ultimo) / 1000, 0.05);
-ultimo = ahora;
-peatones.forEach(pt => {
-pt.obj.raiz.position.z += pt.dir * pt.vel * dt;
-if (pt.obj.raiz.position.z > pos.z + 60) pt.obj.raiz.position.z = pos.z - 550;
-if (pt.obj.raiz.position.z < pos.z - 600) pt.obj.raiz.position.z = pos.z + 40;
-const paso = Math.sin(ahora * 0.008 + pt.fase) * 0.5;
-pt.obj.piernaD.a.rotation.x = paso;
-pt.obj.piernaI.a.rotation.x = -paso;
-pt.obj.brazoD.a.rotation.x = -paso * 0.7;
-pt.obj.brazoI.a.rotation.x = paso * 0.7;
-});
-if (jugando && !pausado) {
-vel.y -= GRAVEDAD * dt;
-if (puntoAnclaje) {
-vel.z -= EMPUJE * dt;
-vel.x += (puntoAnclaje.x - pos.x) * 1.4 * dt;
-pos.addScaledVector(vel, dt);
-const dif = dirTmp.subVectors(pos, puntoAnclaje);
-const d = dif.length();
-if (d > largoCuerda) {
-dif.normalize();
-pos.copy(puntoAnclaje).addScaledVector(dif, largoCuerda);
-const vr = vel.dot(dif);
-if (vr > 0) vel.addScaledVector(dif, -vr);
+  requestAnimationFrame(bucle);
+  const dt = Math.min((ahora - ultimo) / 1000, 0.05);
+  ultimo = ahora;
+
+  peatones.forEach(pt => {
+    pt.obj.raiz.position.z += pt.dir * pt.vel * dt;
+    if (pt.obj.raiz.position.z > pos.z + 60) pt.obj.raiz.position.z = pos.z - 550;
+    if (pt.obj.raiz.position.z < pos.z - 600) pt.obj.raiz.position.z = pos.z + 40;
+    const paso = Math.sin(ahora * 0.008 + pt.fase) * 0.5;
+    pt.obj.piernaD.a.rotation.x = paso;
+    pt.obj.piernaI.a.rotation.x = -paso;
+    pt.obj.brazoD.a.rotation.x = -paso * 0.7;
+    pt.obj.brazoI.a.rotation.x = paso * 0.7;
+  });
+
+  if (jugando && !pausado) {
+    vel.y -= GRAVEDAD * dt;
+
+    if (puntoAnclaje) {
+      vel.z -= EMPUJE * dt;
+      vel.x += (puntoAnclaje.x - pos.x) * 1.4 * dt;
+      pos.addScaledVector(vel, dt);
+
+      const dif = dirTmp.subVectors(pos, puntoAnclaje);
+      const d = dif.length();
+      if (d > largoCuerda) {
+        dif.normalize();
+        pos.copy(puntoAnclaje).addScaledVector(dif, largoCuerda);
+        const vr = vel.dot(dif);
+        if (vr > 0) vel.addScaledVector(dif, -vr);
+      }
+      heroe.brazoD.a.rotation.x = Math.PI * 0.85;
+      heroe.piernaD.a.rotation.x = 0.6;
+      heroe.piernaI.a.rotation.x = -0.3;
+    } else {
+      pos.addScaledVector(vel, dt);
+      heroe.brazoD.a.rotation.x = -0.5;
+      heroe.piernaD.a.rotation.x = 0.3;
+      heroe.piernaI.a.rotation.x = -0.2;
+    }
+
+    let pisoActual = 1.5;
+    for (const b of cajasEdificios) {
+      if (pos.x > b.min.x - 0.6 && pos.x < b.max.x + 0.6 && pos.z > b.min.z - 0.6 && pos.z < b.max.z + 0.6) {
+        if (pos.y >= b.max.y - 1.5) {
+          pisoActual = Math.max(pisoActual, b.max.y + 1.5);
+        } else {
+          pos.x = pos.x < 0 ? b.max.x + 0.8 : b.min.x - 0.8;
+          vel.x = 0;
+        }
+      }
+    }
+
+    if (pos.y <= pisoActual) {
+      pos.y = pisoActual;
+      vel.y = 0;
+      vel.z = THREE.MathUtils.lerp(vel.z, -24, 3 * dt);
+      vel.x = THREE.MathUtils.lerp(vel.x, 0, 5 * dt);
+      const run = Math.sin(ahora * 0.018) * 0.75;
+      heroe.piernaD.a.rotation.x = run;
+      heroe.piernaI.a.rotation.x = -run;
+      heroe.brazoI.a.rotation.x = run * 0.8;
+    }
+
+    if (vel.length() > VEL_MAX) vel.setLength(VEL_MAX);
+    actualizarMarcador();
+  }
+
+  heroe.raiz.position.copy(pos);
+  heroe.cuerpo.rotation.z = THREE.MathUtils.clamp(-vel.x * 0.025, -0.35, 0.35);
+
+  if (puntoAnclaje) {
+    heroe.brazoD.punta.getWorldPosition(muneca);
+    cuerda.visible = true;
+    cuerda.position.copy(muneca).lerp(puntoAnclaje, 0.5);
+    cuerda.scale.set(1, muneca.distanceTo(puntoAnclaje), 1);
+    cuerda.quaternion.setFromUnitVectors(arriba, dirTmp.subVectors(puntoAnclaje, muneca).normalize());
+    mira.visible = false;
+  } else {
+    cuerda.visible = false;
+    const cand = jugando ? buscarPuntoEnganche() : null;
+    mira.visible = Boolean(cand);
+    if (cand) {
+      mira.position.copy(cand);
+      mira.lookAt(camara.position);
+    }
+  }
+
+  const fuerza = limitar((vel.length() - VEL_MIN) / (VEL_MAX - VEL_MIN));
+  camara.fov += (FOV_BASE + FOV_EXTRA * fuerza - camara.fov) * suavizar(6, dt);
+  camara.updateProjectionMatrix();
+  camara.position.lerp(new THREE.Vector3(pos.x * 0.65, pos.y + 3.2, pos.z + 12), 0.16);
+  camara.lookAt(pos.x * 0.8, pos.y + 2.2, pos.z - 22);
+
+  renderer.render(escena, camara);
 }
-heroe.brazoD.a.rotation.x = Math.PI * 0.85;
-heroe.piernaD.a.rotation.x = 0.6;
-heroe.piernaI.a.rotation.x = -0.3;
-} else {
-pos.addScaledVector(vel, dt);
-heroe.brazoD.a.rotation.x = -0.5;
-heroe.piernaD.a.rotation.x = 0.3;
-heroe.piernaI.a.rotation.x = -0.2;
-}
-let pisoActual = 1.5;
-for (const b of cajasEdificios) {
-if (pos.x > b.min.x - 0.6 && pos.x < b.max.x + 0.6 && pos.z > b.min.z - 0.6 && pos.z < b.max.z + 0.6) {
-if (pos.y >= b.max.y - 1.5) {
-pisoActual = Math.max(pisoActual, b.max.y + 1.5);
-} else {
-pos.x = pos.x < 0 ? b.max.x + 0.8 : b.min.x - 0.8;
-vel.x = 0;
-}
-}
-}
-if (pos.y <= pisoActual) {
-pos.y = pisoActual;
-vel.y = 0;
-vel.z = THREE.MathUtils.lerp(vel.z, -24, 3 * dt);
-vel.x = THREE.MathUtils.lerp(vel.x, 0, 5 * dt);
-const run = Math.sin(ahora * 0.018) * 0.75;
-heroe.piernaD.a.rotation.x = run;
-heroe.piernaI.a.rotation.x = -run;
-heroe.brazoI.a.rotation.x = run * 0.8;
-}
-if (vel.length() > VEL_MAX) vel.setLength(VEL_MAX);
-actualizarMarcador();
-}
-heroe.raiz.position.copy(pos);
-heroe.cuerpo.rotation.z = THREE.MathUtils.clamp(-vel.x * 0.025, -0.35, 0.35);
-if (puntoAnclaje) {
-heroe.brazoD.punta.getWorldPosition(muneca);
-cuerda.visible = true;
-cuerda.position.copy(muneca).lerp(puntoAnclaje, 0.5);
-cuerda.scale.set(1, muneca.distanceTo(puntoAnclaje), 1);
-cuerda.quaternion.setFromUnitVectors(arriba, dirTmp.subVectors(puntoAnclaje, muneca).normalize());
-mira.visible = false;
-} else {
-cuerda.visible = false;
-const cand = jugando ? buscarPuntoEnganche() : null;
-mira.visible = Boolean(cand);
-if (cand) {
-mira.position.copy(cand);
-mira.lookAt(camara.position);
-}
-}
-const fuerza = limitar((vel.length() - VEL_MIN) / (VEL_MAX - VEL_MIN));
-camara.fov += (FOV_BASE + FOV_EXTRA * fuerza - camara.fov) * suavizar(6, dt);
-camara.updateProjectionMatrix();
-camara.position.lerp(new THREE.Vector3(pos.x * 0.65, pos.y + 3.2, pos.z + 12), 0.16);
-camara.lookAt(pos.x * 0.8, pos.y + 2.2, pos.z - 22);
-renderer.render(escena, camara);
-}
+
 requestAnimationFrame(bucle);
