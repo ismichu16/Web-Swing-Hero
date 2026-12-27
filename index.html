@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Balanceo 3D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="juego"></canvas>
+  <canvas id="viento"></canvas>
+  <div id="marcador"><div id="metros">0 m</div><div id="record"></div></div>
+  <button id="pausa" class="oculto" aria-label="Pausa">II</button>
+  <div id="ayuda">Mantén pulsado para balancearte</div>
+  <div id="inicio" class="pantalla">Toca para empezar</div>
+  <div id="enPausa" class="pantalla oculto">En pausa</div>
+  <div id="fin" class="pantalla oculto"><p></p><button id="reiniciar">Reiniciar</button></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
