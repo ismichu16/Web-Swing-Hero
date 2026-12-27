@@ -99,7 +99,13 @@ function construirCiudad(modelos) {
   vel.set(0, 0, 0);
   colgado = false;
 }
-
+const tubo = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 10);
+const caja = (a, b, c) => new THREE.BoxGeometry(a, b, c);
+const esfera = r => new THREE.SphereGeometry(r, 12, 10);
+const mat = color => new THREE.MeshLambertMaterial({ color });
+const azar = (a, b) => a + Math.random() * (b - a);
+const nodo = (padre, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); padre.add(g); return g; };
+const pieza = (padre, geo, material, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); padre.add(m); return m; };
 // ===== PEATONES: misma estructura que el héroe, otros colores =====
 const tubo = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 10);
 const caja = (a, b, c) => new THREE.BoxGeometry(a, b, c);
